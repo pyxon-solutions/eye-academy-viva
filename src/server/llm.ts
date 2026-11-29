@@ -53,14 +53,33 @@ export const openaiStructured: StructuredLLM = async ({
 	return res.output_parsed as z.infer<typeof schema>;
 };
 
+/** Biases the decoder towards the vocabulary trainees actually use. */
+export const STT_PROMPT =
+	"Ophthalmology viva. Terms: intraocular pressure, IOP, gonioscopy, Van Herick, RAPD, fundus, cup-to-disc, OCT, axial length, acetazolamide, pilocarpine, iridotomy, LPI.";
+
+const words = (s: string) =>
+	s
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, " ")
+		.trim();
+
+/**
+ * On silent or unclear audio the transcription model can return its own prompt
+ * (sometimes wrapped as "context: ### … ###") instead of what was said. Treat
+ * that as nothing heard, so the client asks the trainee to try again rather
+ * than sending the prompt to the examiner as their turn.
+ */
+export function cleanTranscript(text: string): string {
+	const t = text.trim();
+	return words(t).includes(words(STT_PROMPT.slice(0, 40))) ? "" : t;
+}
+
 export async function transcribe(audio: File): Promise<string> {
 	const res = await openai().audio.transcriptions.create({
 		model: MODELS.transcribe,
 		file: audio,
 		language: "en",
-		// Biases the decoder towards the vocabulary trainees actually use.
-		prompt:
-			"Ophthalmology viva. Terms: intraocular pressure, IOP, gonioscopy, Van Herick, RAPD, fundus, cup-to-disc, OCT, axial length, acetazolamide, pilocarpine, iridotomy, LPI.",
+		prompt: STT_PROMPT,
 	});
-	return res.text.trim();
+	return cleanTranscript(res.text);
 }
