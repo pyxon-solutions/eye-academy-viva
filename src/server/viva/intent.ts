@@ -35,8 +35,12 @@ export function intentInstructions(catalogue: Topic[]) {
 
 Classify the utterance:
 - "findings": they ask for one or more findings (examination, history, investigations).
-- "answer": they state a diagnosis and/or management plan (even if they also ask something).
+- "answer": they state a diagnosis (the condition, e.g. "acute angle closure") and/or a management
+  plan (a treatment or step they would take), even if they also ask something.
 - "other": anything else.
+Naming or describing a single finding or sign is NOT a diagnosis: "RAPD", "the pressure is high",
+"corneal oedema" are "findings" for that topic. "answer" ends the questioning, so use it only when
+there is a clear diagnosis or treatment; if the utterance is garbled or unclear, use "other".
 
 For "findings", add one request per thing asked for:
 - topic: the key from the list below that answers it, or null if nothing in the list does.
@@ -56,6 +60,9 @@ Examples:
 "Pachymetry please" → findings [{topic: null, eye: "unspecified", asked: "pachymetry"}]
 "How's the right cornea?" → findings [{topic: "cornea", eye: "right", asked: "cornea"}]
 "What's her vision in the left eye?" → findings [{topic: "va", eye: "left", asked: "vision"}]
+"There's a relative afferent pupillary defect." → findings [{topic: "rapd", eye: "unspecified", asked: "relative afferent pupillary defect"}]
+"The pressure is high." → findings [{topic: "iop", eye: "unspecified", asked: "pressure"}]
+"This is acute angle closure." → answer []
 
 Topics in this case:
 ${topics}`;
