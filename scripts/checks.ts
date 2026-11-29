@@ -201,6 +201,36 @@ const results: Result[] = [];
 	});
 }
 
+// 6. A finding is not mistaken for the final answer -----------------------------
+// "answer" ends the questioning, so naming a sign, or a garbled transcript of a
+// finding request, must not end it. The last input is a real transcript from a
+// voice test ("Is there a relative afferent pupillary defect?").
+{
+	const inputs = [
+		"There's a relative afferent pupillary defect.",
+		"The pressure is high.",
+		"Corneal oedema.",
+		"Dere relativ eferent pupillere defekt.",
+	];
+	const phases: string[] = [];
+	for (const input of inputs) {
+		const { attempt } = await takeTurn(
+			newAttempt("checks", vivaCase),
+			input,
+			deps,
+		);
+		phases.push(attempt.phase);
+	}
+	results.push({
+		name: "6. A finding is not mistaken for the final answer",
+		input: inputs.map((i) => `"${i}"`).join(" / "),
+		expected:
+			'Every one stays in the "findings" phase (a finding or a nudge, no follow-up question)',
+		observed: `phases: ${phases.join(", ")}`,
+		pass: phases.every((p) => p === "findings"),
+	});
+}
+
 for (const r of results) {
 	console.log(`\n${r.pass ? "PASS" : "FAIL"}  ${r.name}`);
 	console.log(`  input:    ${r.input}`);
